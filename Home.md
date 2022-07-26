@@ -34,7 +34,7 @@ This new image is called `ghpages-docker`. It's built from the Dockerfile contai
 
 ## When would ghpages-docker need to be updated?
 
-Because the purpose of `ghpages-docker` is to mimic the GitHub Pages server environment on a local computer, it will need to be updated whenever [GitHub Pages' dependency versions](https://pages.github.com/versions/) are updated. We'll go into more detail about how the Dockerfile works below, but for now it's important to know that there are two specific pieces of software that need to be manually kept up to date: Ruby and the `github-pages` Ruby gem. 
+Because the purpose of `ghpages-docker` is to mimic the GitHub Pages server environment on a local computer, it will need to be updated whenever [GitHub Pages' dependency versions](https://pages.github.com/versions/) are updated. We'll go into more detail about how the Dockerfile works [here](https://github.com/hackforla/ghpages-docker/wiki/Walkthrough-of-Dockerfile-for-ghpages-docker), but for now it's important to know that there are two specific pieces of software that need to be manually kept up to date: Ruby and the `github-pages` Ruby gem. 
 
 The Ruby version is specified at the very top of the Dockerfile, in the form of another Docker image using a lightweight distribution of Linux called Alpine. The `github-pages` version is not specified--when the image is built, it automatically installs the latest version. This is handy, because the `github-pages` gem bundles all of the other dependencies required by GitHub Pages apart from Ruby.
 
@@ -64,7 +64,7 @@ No update to the Dockerfile is necessary in this case, because the `github-pages
 3. Click the **Run Workflow** button on the right. This will manually trigger the GitHub action to rebuild and push the image. 
 
 ## Looking for a more detailed explanation of the contents of the Dockerfile?
-You can find a walkthrough here. (*New Wiki Page to be written*)
+You can find a walkthrough [here.](https://github.com/hackforla/ghpages-docker/wiki/Walkthrough-of-Dockerfile-for-ghpages-docker)
 
 ## Helpful Links and References
 * [Original issue in hackforla/website describing Docker error](https://github.com/hackforla/website/issues/3068)
