@@ -8,9 +8,8 @@ Please note that the Dockerfile itself is already fairly thoroughly commented, b
 ## Specify the base image for Build Stage 1
 ```
 FROM ruby:2.7.3-alpine3.13 AS build
-LABEL maintainer "Jordon Bedwell <jordon@envygeeks.io>"
 ```
-Most Dockerfiles begin by specifying a previously-created base image to build on, using the `FROM` command. This is followed by a `LABEL` command to set metadata for the author of the Dockerfile. In this case, because `ghpages-docker` is based on the `Jekyll Docker` image by Jordon Bedwell, his name has been left as the maintainer.
+Most Dockerfiles begin by specifying a previously-created base image to build on, using the `FROM` command. 
 
 This particular Dockerfile also uses a **multistage build**, in which the first stage is used to install packages that are required only for the image build process, and the second stage is used to build the final image by copying over only the required files from the first stage. This results in a much smaller image, which speeds up download times. Note that both build stages begin with a `FROM` command, but only this one includes the information `AS build`. Naming the build in this way will allow us to reference it later when we want to copy files from it into a new build stage.
 
@@ -76,8 +75,9 @@ This is the line where the `github-pages` gem, which bundles all the dependencie
 ## Specify the base image for Build Stage 2
 ```
 FROM ruby:2.7.3-alpine3.13
+LABEL maintainer "Jordon Bedwell <jordon@envygeeks.io>"
 ```
-Same as Build Stage 1, but putting a `FROM` command here tells Docker that we're starting over with a new build stage.
+Same as Build Stage 1, but putting a `FROM` command here tells Docker that we're starting over with a new build stage. This time we also add a `LABEL` command to set metadata for the author of the Dockerfile. In this case, because `ghpages-docker` is based on the `Jekyll Docker` image by Jordon Bedwell, his name has been left as the maintainer.
 
 ## Copy shell scripts into new image
 ```
@@ -120,7 +120,7 @@ COPY --from=build /usr/gem/ /usr/gem/
 ```
 This is an example of how to copy over a package that was installed in a previous build stage, using the `--from` flag and specifying the name of the previous build stage we want to copy from. In the beginning of our first stage, in the line `FROM ruby:2.7.3-alpine3.13 AS build`, we called that stage `build`. 
 
-So, what we're telling Docker to do here is to copy the `github-pages` gem, which was installed into a directory called /usr/gem/, into an identical directory within the new image.
+So, what we're telling Docker to do here is to copy the `github-pages` gem, which was installed into a directory called /usr/gem/ in the previous build stage, into an identical directory within the new build stage.
 
 ## Create a user, make directories, set permissions, do some filesystem cleanup
 ```
