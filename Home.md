@@ -36,14 +36,14 @@ This new image is called `ghpages-docker`. It's built from the Dockerfile contai
 
 Because the purpose of `ghpages-docker` is to mimic the GitHub Pages server environment on a local computer, it will need to be updated whenever [GitHub Pages' dependency versions](https://pages.github.com/versions/) are updated. We'll go into more detail about how the Dockerfile works [here](https://github.com/hackforla/ghpages-docker/wiki/Walkthrough-of-Dockerfile-for-ghpages-docker), but for now it's important to know that there are two specific pieces of software that need to be manually kept up to date: Ruby and the `github-pages` Ruby gem. 
 
-The Ruby version is specified at the very top of the Dockerfile, in the form of another Docker image using a lightweight distribution of Linux called Alpine. The `github-pages` version is not specified--when the image is built, it automatically installs the latest version. This is handy, because the `github-pages` gem bundles all of the other dependencies required by GitHub Pages apart from Ruby.
+The Ruby version is specified at the very top of the Dockerfile, in the form of another Docker image using a lightweight distribution of Linux called Alpine, and again at the beginning of the second build stage. The `github-pages` version is not specified--when the image is built, it automatically installs the latest version. This is handy, because the `github-pages` gem bundles all of the other dependencies required by GitHub Pages apart from Ruby.
 
 ## How do you update ghpages-docker?
 
 If GitHub Pages changes either the version of Ruby or the version of the `github-pages` gem that it uses, the `ghpages-docker` image will need to be rebuilt and pushed to Docker Hub. The procedure for this varies slightly depending on which software needs updating.
 
 ### If the version of Ruby has changed:
-1. Search the [official Ruby image repo](https://hub.docker.com/_/ruby?tab=tags) on Docker Hub for a Ruby image tag that matches the new Ruby version number. The tags follow the format `<Ruby_Version>-<Alpine_Version>`. For example, at the time of this writing, GitHub pages uses `Ruby 2.7.3`, and the image tag is `2.7.3-alpine3.13`.
+1. Search the [official Ruby image repo](https://hub.docker.com/_/ruby?tab=tags) on Docker Hub for a Ruby image tag that matches the new Ruby version number. The tags follow the format `<Ruby_Version>-<Alpine_Version>`. For example, at the time of this writing, GitHub pages uses `Ruby 2.7.3`, and the image tag is `2.7.3-alpine3.13`. The Alpine version number doesn't necessarily have to be `3.13`--if in doubt, go with the latest release version that still matches the correct Ruby version.
 2. In the `ghpages-docker` Dockerfile, find the following code near the top: (The specific image tag may be different by the time you're reading this, but the important thing is to find the line that reads `FROM <Ruby_Image> AS build`.)
 ```
 ###
@@ -54,8 +54,16 @@ If GitHub Pages changes either the version of Ruby or the version of the `github
 
 FROM ruby:2.7.3-alpine3.13 AS build
 ```
-3. Replace the version tag after `ruby:` with the tag you found in step 1.
-4. Push the updated Dockerfile to the `ghpages-docker` repo. This will automatically trigger a GitHub action to rebuild and push the updated image to Docker Hub. 
+3. Replace the image tag after `FROM` with the new tag you found in step 1.
+4. Find the following code for Build Stage 2 in the middle of the Dockerfile and replace the image tag there, as well:
+```
+###
+### BUILD STAGE 2
+###
+
+FROM ruby:2.7.3-alpine3.13
+```
+5. Push the updated Dockerfile to the `ghpages-docker` repo. This will automatically trigger a GitHub action to rebuild and push the updated image to Docker Hub. 
 
 ### If the version of the `github-pages` gem has changed:
 No update to the Dockerfile is necessary in this case, because the `github-pages` gem is installed without a version number specified. This means that any time the image is rebuilt, the latest version of `github-pages` will be installed automatically. So, when `github-pages` changes, all we need to do is rebuild the image with the following steps:
